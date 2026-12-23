@@ -48,6 +48,7 @@ export function validateNewsletter(item) {
   if (!/^\d{4}-\d{2}(?:-\d{2})?$/.test(item.date || "")) throw new Error("Date must be YYYY-MM or YYYY-MM-DD.");
   const parsedDate = new Date(`${item.date.length === 7 ? item.date + "-01" : item.date}T12:00:00Z`);
   if (!Number.isFinite(parsedDate.valueOf()) || !parsedDate.toISOString().startsWith(item.date)) throw new Error("Invalid calendar date.");
+  if (item.issueMonth !== undefined && (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(item.issueMonth) || item.issueMonth > item.date.slice(0, 7))) throw new Error("Issue month must be a valid YYYY-MM no later than publication.");
   const published = item.status === "published";
   if (item.archived !== undefined && typeof item.archived !== "boolean") throw new Error("Archived must be true or false.");
   if (published && !item.archived && item.date.length !== 10) throw new Error("Set the actual publication day (YYYY-MM-DD) before publishing.");
@@ -60,6 +61,9 @@ export function validateNewsletter(item) {
       if (!block || typeof block !== "object") throw new Error("Invalid content block.");
       switch (block.type) {
         case "paragraph": text(block.text, "paragraph"); break;
+        case "ordered-list":
+          if (!Array.isArray(block.items) || !block.items.length || block.items.length > 50) throw new Error("Ordered lists need 1–50 items.");
+          block.items.forEach(entry => text(entry, "list item", 1000)); break;
         case "quote": text(block.text, "quotation"); if (block.reference !== undefined) text(block.reference, "quotation reference", 300); break;
         case "placeholder": text(block.text, "placeholder"); if (published) throw new Error("Replace all text placeholders before publication."); break;
         case "image": validateImage(block, published); break;
@@ -103,7 +107,8 @@ export async function validatePhotoAssets(root, item) {
   }
 }
 export function dateLabel(item) {
-  return new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", ...(item.date.length === 10 ? { day: "numeric" } : {}), timeZone: "UTC" }).format(new Date(`${item.date.length === 7 ? item.date + "-01" : item.date}T12:00:00Z`));
+  const date = item.issueMonth || item.date;
+  return new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", ...(date.length === 10 ? { day: "numeric" } : {}), timeZone: "UTC" }).format(new Date(`${date.length === 7 ? date + "-01" : date}T12:00:00Z`));
 }
 export const newsletterPath = item => `/newsletters/${item.slug}`;
 export function hasPlaceholders(item) { return JSON.stringify(item).includes('"placeholder"') || item.sections.some(s => s.blocks.some(b => b.type === "prayers")) && !item.prayerRequests.length; }
@@ -124,6 +129,7 @@ export function renderBlocks(blocks, item, { origin = SITE_ORIGIN, email = false
   return blocks.map(block => {
     switch (block.type) {
       case "paragraph": return p(block.text);
+      case "ordered-list": return `<ol${email ? ' style="padding-left:24px;font:17px/1.8 Arial,sans-serif;color:#24352d;"' : ' class="letter-prayers"'}>${block.items.map(entry => `<li>${e(entry)}</li>`).join("")}</ol>`;
       case "placeholder": return email ? `<div style="margin:16px 0;padding:18px;border:1px dashed #6b766b;background-color:#f0ecdf;color:#364b3e;font:15px/1.6 Arial,sans-serif;"><strong>TEXT PLACEHOLDER</strong><br>${e(block.text)}</div>` : `<div class="letter-text-placeholder"><strong>TEXT PLACEHOLDER</strong><p>${e(block.text)}</p></div>`;
       case "quote": return `<blockquote${email ? ' style="margin:28px 0;padding:18px 24px;border-left:3px solid #d8755b;background-color:#eee8d9;font:italic 22px/1.6 Georgia,serif;color:#314d40;"' : ""}>${e(block.text)}${block.reference ? `<cite${email ? ' style="display:block;margin-top:12px;font:13px/1.5 Arial,sans-serif;"' : ""}>${e(block.reference)}</cite>` : ""}</blockquote>`;
       case "image": return renderPhoto(block, { origin, email });
@@ -164,7 +170,7 @@ export async function renderNewsletterPage(root, item, published, options = {}) 
 export async function renderArchive(root, published, options = {}) {
   const e = escapeHtml;
   const card = (item, index) => {
-    const month = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(`${item.date.slice(0, 7)}-01T12:00:00Z`));
+    const month = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(`${(item.issueMonth || item.date).slice(0, 7)}-01T12:00:00Z`));
     const preview = [...item.introduction, ...(item.sections[0]?.blocks || [])].filter(block => block.type === "paragraph" && block.text.length > 30).slice(0, 2);
     return `<article class="letter-card"><a class="letter-card-photo" href="${newsletterPath(item)}" aria-label="Read ${e(item.title)}">${renderPhoto(item.cover, { hero: index === 0 })}</a><div class="letter-card-copy"><time datetime="${e(item.date)}">${e(dateLabel(item))}</time><h2><a href="${newsletterPath(item)}">${e(month)} Newsletter</a></h2><p class="letter-card-title">${e(item.title)}</p><p class="letter-card-description">${e(item.description)}</p><a class="button button-coral" href="${newsletterPath(item)}">Read Newsletter →</a></div><details class="letter-card-preview"><summary>Quick preview<span class="visually-hidden"> of ${e(month)} ${e(item.date.slice(0, 4))} newsletter</span></summary><div class="letter-card-preview-copy"><h3>${e(item.title)}</h3>${preview.map(block => `<p>${e(block.text)}</p>`).join("")}<a class="text-link" href="${newsletterPath(item)}">Continue reading →</a></div></details></article>`;
   };
@@ -181,6 +187,7 @@ export function renderEmail(item, { origin = SITE_ORIGIN, senderName = "Logan Mi
 export function renderPlainText(item, { origin = SITE_ORIGIN } = {}) {
   const render = block => {
     if (["paragraph", "placeholder"].includes(block.type)) return (block.type === "placeholder" ? "TEXT PLACEHOLDER: " : "") + block.text;
+    if (block.type === "ordered-list") return block.items.map((entry, index) => `${index + 1}. ${entry}`).join("\n");
     if (block.type === "quote") return `${block.text}${block.reference ? "\n— " + block.reference : ""}`;
     if (block.type === "link") return `${block.text}: ${linkUrl(block.href, origin)}`;
     if (block.type === "prayers") return item.prayerRequests.length ? item.prayerRequests.map(p => `• ${p}`).join("\n") : "PRAYER REQUEST PLACEHOLDER";

@@ -16,6 +16,17 @@ const draft = {
 function published() {
   return { ...structuredClone(draft), status: "published", date: "2026-10-29", cover: { src: "/images/newsletters/test-letter/photo.jpg", alt: "Layout test fixture", width: 960, height: 640 }, introduction: [{ type: "paragraph", text: "Test introduction — not a ministry story." }], sections: [{ heading: "Test section", blocks: [{ type: "paragraph", text: "Test paragraph." }, { type: "prayers" }] }], prayerRequests: ["Test prayer request."] };
 }
+
+test("a delayed edition keeps its issue month and actual publication date", async () => {
+  const item = { ...published(), date: "2026-12-23", issueMonth: "2026-11" };
+  assert.equal(validateNewsletter(item).date, "2026-12-23");
+  assert.equal(dateLabel(item), "November 2026");
+  const archive = await renderArchive(root, [item]);
+  assert.match(archive, /November Newsletter/);
+  assert.match(archive, /datetime="2026-12-23"/);
+  assert.throws(() => validateNewsletter({ ...item, issueMonth: "2026-13" }), /Issue month/);
+  assert.throws(() => validateNewsletter({ ...item, issueMonth: "2027-01" }), /Issue month/);
+});
 test("placeholder content and incomplete dates cannot be published", () => {
   assert.equal(validateNewsletter(draft).status, "draft");
   assert.throws(() => validateNewsletter({ ...draft, status: "published" }), /publication day/);
