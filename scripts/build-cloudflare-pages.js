@@ -6,7 +6,7 @@ import { buildNewsletters } from "../newsletter-build.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(root, ".cloudflare-dist");
-const legacyOrigin = "https://logan-missions.onrender.com";
+const legacyOrigins = ["https://logan-missions.onrender.com", "https://logan-missions.pages.dev"];
 let site;
 try { site = new URL(process.env.PUBLIC_SITE_URL); } catch { throw new Error("Set PUBLIC_SITE_URL to the final HTTPS public site origin before building."); }
 if (site.protocol !== "https:" || site.username || site.password || site.pathname !== "/" || site.search || site.hash) throw new Error("PUBLIC_SITE_URL must be an HTTPS origin without a path or credentials.");
@@ -37,7 +37,7 @@ for (const { name, data } of files) {
   const destination = path.join(output, name);
   await mkdir(path.dirname(destination), { recursive: true });
   const isText = /\.(html|css|js|json|txt|xml)$/i.test(name);
-  await writeFile(destination, isText ? cleanPaths(data.toString().replaceAll(legacyOrigin, origin)) : data);
+  await writeFile(destination, isText ? cleanPaths(legacyOrigins.reduce((text, previous) => text.replaceAll(previous, origin), data.toString())) : data);
 }
 await writeFile(path.join(output, "_worker.js"), await readFile(path.join(root, "cloudflare", "worker.js")));
 await writeFile(path.join(output, "_routes.json"), JSON.stringify({ version: 1, include: functionRoutes, exclude: [] }, null, 2));

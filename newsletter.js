@@ -2,7 +2,7 @@
 import { readFile, readdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 
-export const SITE_ORIGIN = "https://logan-missions.pages.dev";
+export const SITE_ORIGIN = "https://sentwithlogan.com";
 export const escapeHtml = value => String(value ?? "").replace(/[&<>"'{}]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "{": "&#123;", "}": "&#125;" }[c]));
 export function siteOrigin(value = SITE_ORIGIN) {
   const url = new URL(value);

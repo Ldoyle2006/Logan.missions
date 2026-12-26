@@ -46,7 +46,7 @@ test("website and full email render the same content safely, with managed unsubs
     assert.match(output, /Test paragraph/); assert.match(output, /Test prayer request/);
   }
   assert.match(html, /href="\{\{ unsubscribe \}\}"/);
-  assert.match(html, /src="https:\/\/logan-missions.pages.dev\/images\/newsletters\/test-letter\/photo.jpg"/);
+  assert.ok(html.includes(`src="${SITE_ORIGIN}/images/newsletters/test-letter/photo.jpg"`));
   assert.match(html, /role="presentation"/); assert.match(html, /style="/); assert.doesNotMatch(html, /<script/);
   assert.match(plain, /Test paragraph/); assert.match(plain, /Unsubscribe: \{\{ unsubscribe \}\}/);
   assert.match(web, /data-clarity-mask/); assert.match(web, /id="signup-form"/);
