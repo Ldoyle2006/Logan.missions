@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { scryptSync } from "node:crypto";
 import { createServer } from "node:net";
 import Stripe from "stripe";
+import { SITE_ORIGIN } from "../newsletter.js";
 
 test("HTTP pages, admin protection, same-origin checks and raw Stripe signature verification", async () => {
   const probe = createServer(); await new Promise(resolve => probe.listen(0, "127.0.0.1", resolve));
@@ -32,14 +33,14 @@ test("HTTP pages, admin protection, same-origin checks and raw Stripe signature 
     assert.match(vision, /Funding progress not yet updated/);
     const robots = await fetch(`${origin}/robots.txt`);
     assert.equal(robots.status, 200); assert.match(robots.headers.get("content-type"), /^text\/plain/);
-    assert.match(await robots.text(), /Sitemap: https:\/\/logan-missions\.onrender\.com\/sitemap\.xml/);
+    assert.ok((await robots.text()).includes(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`));
     const sitemap = await fetch(`${origin}/sitemap.xml`);
     assert.equal(sitemap.status, 200); assert.match(sitemap.headers.get("content-type"), /^application\/xml/);
     const locations = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]));
     assert.ok(locations.length >= 6);
     assert.ok(locations.some(location => location.pathname === "/newsletters"));
     for (const location of locations) {
-      assert.equal(location.origin, "https://logan-missions.onrender.com");
+      assert.equal(location.origin, SITE_ORIGIN);
       assert.equal(location.search, ""); assert.equal(location.hash, "");
       const page = await fetch(`${origin}${location.pathname}`);
       assert.equal(page.status, 200);

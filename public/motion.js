@@ -30,19 +30,7 @@
 
   const active = new Map();
   const seen = new WeakSet();
-  const targets = [
-    ".hero-copy > *", ".hero-art", ".story-grid > .eyebrow", ".story-copy",
-    ".section-heading", ".mission-carousel", ".signup-card", ".support-section > div",
-    ".vision-intro", ".vision-photo", ".vision-themes > *", ".training-section > h2",
-    ".school-card", ".shop-intro", ".shop-collection-heading", ".shop-product-card",
-    ".giving-intro", ".monthly-goal", ".partnership-explanation", ".budget-card",
-    ".link-list", ".shop-coming-collections > h2", ".shop-coming-soon",
-    ".letter-archive-heading > *", ".letter-current > .letter-card",
-    ".letter-archive-dropdown", ".letter-heading > *", ".letter-cover",
-    ".letter-body > p", ".letter-section > h2", ".letter-section > p",
-    ".letter-section > blockquote", ".letter-prayers", ".letter-gallery > figure",
-    ".letter-subscribe", ".privacy-page > h1", ".privacy-page > p",
-  ].join(",");
+  const targets = [".hero-art", ".field-updates .section-heading", ".story-aside", ".statement-emphasis", ".vision-photo"].join(",");
 
   const observer = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
@@ -59,10 +47,10 @@
       const index = hero && target.matches(".hero-copy > *")
         ? [...target.parentElement.children].indexOf(target) : 0;
       const animation = target.animate([
-        { opacity: 0, transform: `translateY(${hero ? 16 : 20}px)` },
+        { opacity: target.matches(".statement-emphasis") ? .6 : 0, transform: `translateY(${target.matches(".statement-emphasis") ? 0 : hero ? 16 : 20}px)` },
         { opacity: 1, transform: "translateY(0)" },
       ], {
-        duration: 560,
+        duration: target.matches(".statement-emphasis") ? 900 : 560,
         delay: hero ? Math.min(index * 55, 220) : 0,
         easing: "cubic-bezier(.22, 1, .36, 1)",
         fill: "backwards",

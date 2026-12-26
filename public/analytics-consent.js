@@ -7,6 +7,52 @@
   let consentChoice = null;
   let banner;
   let status;
+  const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+
+  // Coarse interaction events only: never field values, email addresses or gift amounts.
+  const eventNames = new Set(["navigation_click", "giving_click", "newsletter_signup", "scroll_depth", "giving_engagement"]);
+  window.loganAnalytics = (name, details = {}) => {
+    if (localPreview || consentChoice !== acceptedValue || !eventNames.has(name) || typeof window.gtag !== "function") return;
+    const safe = {};
+    if (name === "navigation_click" && ["/", "/#story", "/#field-updates", "/vision", "/newsletters", "/shop", "/giving", "/privacy"].includes(details.destination)) safe.destination = details.destination;
+    if (name === "giving_click" && ["header", "page"].includes(details.placement)) safe.placement = details.placement;
+    if (name === "giving_engagement" && ["school_options", "giving_options"].includes(details.stage)) safe.stage = details.stage;
+    if (name === "scroll_depth" && [25, 50, 75, 100].includes(details.percent_scrolled)) safe.percent_scrolled = details.percent_scrolled;
+    window.gtag("event", name, safe);
+  };
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (link) {
+      const url = new URL(link.href, window.location.origin);
+      if (url.origin === window.location.origin) {
+        const destination = url.pathname.replace(/\.html$/, "") + (["#story", "#field-updates"].includes(url.hash) ? url.hash : "");
+        if (link.closest(".desktop-nav,.site-menu,.quick-access")) window.loganAnalytics("navigation_click", { destination });
+        if (url.pathname === "/giving" || url.pathname === "/giving.html") window.loganAnalytics("giving_click", { placement: link.closest(".site-header") ? "header" : "page" });
+      }
+    }
+    if (event.target.closest(".giving-method,.payment-option,#next-step,[data-school-give]")) {
+      window.loganAnalytics("giving_engagement", { stage: event.target.closest("[data-school-give]") ? "school_options" : "giving_options" });
+    }
+  });
+  window.addEventListener("logan:newsletter-signup", () => window.loganAnalytics("newsletter_signup"));
+  const depths = new Set();
+  let scrollPending = false;
+  window.addEventListener("scroll", () => {
+    if (scrollPending || localPreview || consentChoice !== acceptedValue) return;
+    scrollPending = true;
+    requestAnimationFrame(() => {
+      scrollPending = false;
+      const total = document.documentElement.scrollHeight - innerHeight;
+      if (total <= 0) return;
+      const depth = Math.min(100, Math.round(scrollY / total * 100));
+      for (const threshold of [25, 50, 75, 100]) {
+        if (depth >= threshold && !depths.has(threshold)) {
+          depths.add(threshold);
+          window.loganAnalytics("scroll_depth", { percent_scrolled: threshold });
+        }
+      }
+    });
+  }, { passive: true });
 
   function showStatus(message) {
     status.textContent = message;
@@ -42,6 +88,7 @@
   }
 
   function loadAnalytics() {
+    if (localPreview) return;
     if (document.getElementById("google-gtag")) return;
 
     const pageLocation = `${window.location.origin}${window.location.pathname}`;
@@ -77,6 +124,7 @@
   }
 
   function loadClarity() {
+    if (localPreview) return;
     if (document.getElementById("microsoft-clarity")) return;
 
     window.clarity = window.clarity || function () {

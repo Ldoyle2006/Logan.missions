@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "newsletter": "node scripts/newsletter.js",
     "build:pages": "node scripts/build-cloudflare-pages.js",
     "stripe:listen": "node scripts/stripe-listen.js",

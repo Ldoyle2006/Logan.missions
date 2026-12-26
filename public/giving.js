@@ -15,6 +15,20 @@ const amountOptions = document.querySelectorAll('input[name="giving-amount"]');
 const choiceInputs = document.querySelectorAll(".giving-choice input[type='radio']");
 const paymentMethodButtons = document.querySelectorAll(".payment-option");
 let stripeConfigured = false;
+let embeddedCheckout = null;
+let embeddedAvailable = false;
+let stripeScriptPromise;
+function loadStripeScript() {
+  if (window.Stripe) return Promise.resolve();
+  stripeScriptPromise ||= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://js.stripe.com/dahlia/stripe.js";
+    script.onload = resolve;
+    script.onerror = () => { stripeScriptPromise = null; reject(new Error("The secure payment form could not load. Please try again.")); };
+    document.head.append(script);
+  });
+  return stripeScriptPromise;
+}
 
 function createArrowIcon() {
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -59,7 +73,9 @@ function renderStripePaymentForm() {
   const requestId = window.crypto.randomUUID();
   const message = document.createElement("p");
   message.className = "payment-detail-message";
-  message.textContent = "Enter your email to continue to Stripe Checkout. Your payment details are entered securely on Stripe and are never handled by this website.";
+  message.textContent = embeddedAvailable
+    ? "Enter your email to open the secure payment form here. Stripe handles your card details."
+    : "Enter your email to continue to Stripe Checkout. Your payment details are entered securely on Stripe and are never handled by this website.";
 
   const form = document.createElement("form");
   form.className = "stripe-donation-form";
@@ -120,6 +136,23 @@ function renderStripePaymentForm() {
       if (!response.ok) {
         throw new Error(result.message || "Stripe Checkout could not be prepared. Please try again.");
       }
+      if (result.clientSecret && result.publishableKey) {
+        await loadStripeScript();
+        embeddedCheckout?.destroy();
+        const container = document.createElement("div");
+        container.className = "embedded-stripe-checkout";
+        paymentDetail.append(container);
+        embeddedCheckout = await window.Stripe(result.publishableKey).createEmbeddedCheckoutPage({
+          fetchClientSecret: async () => result.clientSecret,
+          onComplete: () => {
+            status.textContent = "Thank you. Your payment has been submitted to Stripe. Check your email for confirmation.";
+          },
+        });
+        embeddedCheckout.mount(container);
+        form.hidden = true;
+        message.hidden = true;
+        return;
+      }
       let checkoutUrl;
       try {
         checkoutUrl = new URL(result.checkoutUrl);
@@ -144,6 +177,8 @@ function renderStripePaymentForm() {
 }
 
 function showMethodDetails(method) {
+  embeddedCheckout?.destroy();
+  embeddedCheckout = null;
   paymentDetail.replaceChildren();
   paymentDetail.hidden = false;
 
@@ -156,7 +191,7 @@ function showMethodDetails(method) {
     cashapp: "Give through your Cash App profile. Your amount and schedule selected here are not automatically applied.",
     equipnet: "Give online through your EquipNet missionary page. Your amount and schedule selected here are not automatically applied.",
     stripe: stripeConfigured
-      ? "Your selected gift will be collected securely on Stripe's hosted Checkout page."
+      ? (embeddedAvailable ? "Complete your selected gift securely here with Stripe." : "Your selected gift will be collected securely on Stripe's hosted Checkout page.")
       : "Stripe payments are not configured yet. Please try again later.",
   };
 
@@ -165,7 +200,20 @@ function showMethodDetails(method) {
   message.textContent = copy[method];
   paymentDetail.append(message);
 
-  if (method === "stripe") renderStripePaymentForm();
+  if (method === "stripe") {
+    stripeConfigured = false;
+    renderStripePaymentForm();
+    message.textContent = "Checking secure payment availability…";
+    stripeMethodStatus.textContent = "Checking availability…";
+    loadStripeStatus().then(() => {
+      message.textContent = stripeConfigured
+        ? "Complete your selected gift securely with Stripe."
+        : "Stripe payments are not configured yet. Please try another giving method.";
+    }).catch(() => {
+      stripeMethodStatus.textContent = "Temporarily unavailable";
+      message.textContent = "We could not reach the payment service. Select Stripe again to retry, or choose another giving method.";
+    });
+  }
 
   if (method === "equipnet") {
     const onlineGiving = document.createElement("a");
@@ -323,6 +371,7 @@ async function loadStripeStatus() {
   }
 
   const config = await response.json();
+  embeddedAvailable = config.embeddedCheckout === true;
   stripeConfigured = Boolean(config.donationsConfigured);
   stripeMethodStatus.textContent = stripeConfigured
     ? `${config.stripeMode === "live" ? "Live" : "Test"} mode ready`
@@ -332,10 +381,7 @@ async function loadStripeStatus() {
   }
 }
 
-loadStripeStatus().catch((error) => {
-  stripeMethodStatus.textContent = "Temporarily unavailable";
-  console.error(error);
-});
+stripeMethodStatus.textContent = "Check when selected";
 
 const donationResult = new URLSearchParams(window.location.search).get("donation");
 if (donationResult === "success") {

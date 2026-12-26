@@ -5,28 +5,10 @@ const formMessage = document.querySelector("#form-message");
 const donationMessage = document.querySelector("#donation-message");
 
 function setMessage(element, message, isError = false) {
-  element.textContent = message;
+  element.textContent = isError ? `Signup not completed: ${message}` : message;
   element.classList.toggle("is-error", isError);
 }
 
-async function loadDonationStatus() {
-  const response = await fetch("/api/config");
-  if (!response.ok) {
-    setMessage(donationMessage, "Donation checkout is temporarily unavailable.", true);
-    return;
-  }
-
-  const config = await response.json();
-  if (!config.donationsConfigured) {
-    document.querySelectorAll('a[href="/donate"]').forEach((link) => {
-      link.setAttribute("aria-disabled", "true");
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        setMessage(donationMessage, "Giving will be available once the Stripe payment link is configured.");
-      });
-    });
-  }
-}
 
 async function loadLinks() {
   const container = document.querySelector("#link-list");
@@ -62,14 +44,7 @@ async function loadLinks() {
     const description = document.createElement("small");
     description.textContent = typeof item.description === "string" ? item.description : "";
     copy.append(title, description);
-    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    arrow.classList.add("link-card-arrow", "arrow-icon", "arrow-icon-up-right");
-    arrow.setAttribute("viewBox", "0 0 24 24");
-    arrow.setAttribute("aria-hidden", "true");
-    const arrowPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    arrowPath.setAttribute("d", "M7 17 17 7M8 7h9v9");
-    arrow.append(arrowPath);
-    anchor.append(copy, arrow);
+    anchor.append(copy);
     if (destination.protocol === "https:") {
       anchor.target = "_blank";
       anchor.rel = "noopener noreferrer";
@@ -86,6 +61,9 @@ signupForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   setMessage(formMessage, "Adding you to the update list…");
   const button = signupForm.querySelector('button[type="submit"]');
+  const buttonContent = button.innerHTML;
+  signupForm.setAttribute("aria-busy", "true");
+  button.textContent = "Signing up…";
   button.disabled = true;
 
   const formData = new FormData(signupForm);
@@ -108,17 +86,17 @@ signupForm.addEventListener("submit", async (event) => {
       return;
     }
     setMessage(formMessage, result.message);
+    window.dispatchEvent(new CustomEvent("logan:newsletter-signup"));
     signupForm.reset();
   } catch {
     setMessage(formMessage, "We could not reach the signup service. Please try again later.", true);
   } finally {
     button.disabled = false;
+    button.innerHTML = buttonContent;
+    signupForm.removeAttribute("aria-busy");
   }
 });
 
-loadDonationStatus().catch(() => {
-  setMessage(donationMessage, "Donation checkout is temporarily unavailable.", true);
-});
 loadLinks().catch(() => {
   document.querySelector("#link-list").innerHTML =
     '<p class="empty-links">The link list could not be loaded. Please try again later.</p>';
@@ -336,6 +314,16 @@ if (missionCarousel) {
   const previousButton = missionCarousel.querySelector(".carousel-arrow-prev");
   const nextButton = missionCarousel.querySelector(".carousel-arrow-next");
   const dotsContainer = document.querySelector("#mission-carousel-dots");
+  const storySelect = document.querySelector("#mission-story-select");
+  if (storySelect) {
+    storySelect.replaceChildren(...slides.map((slide, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = `${String(index + 1).padStart(2, "0")} · ${slide.title}`;
+      return option;
+    }));
+    storySelect.addEventListener("change", () => showSlide(Number(storySelect.value)));
+  }
   const memoCount = document.querySelector("#photo-memo-count");
   const memoTitle = document.querySelector("#photo-memo-title");
   const memoText = document.querySelector("#photo-memo-text");
@@ -459,6 +447,7 @@ if (missionCarousel) {
 
   function updateMemo() {
     const slide = slides[activeIndex];
+    if (storySelect) storySelect.value = String(activeIndex);
     memoCount.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
     memoTitle.textContent = slide.title;
     memoText.textContent = slide.note;
