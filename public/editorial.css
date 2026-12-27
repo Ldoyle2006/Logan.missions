@@ -262,7 +262,7 @@ details[open] > summary .collection-toggle::before { content: "−"; }
   .hero-collage .hero-actions { display: grid; grid-template-columns: minmax(0,1fr); }
 }
 
-/* Keep Give visible; all other navigation is inside the Menu disclosure. */
+/* Sticky translucent header; responsive navigation refinements follow below. */
 .site-header {
   position: sticky;
   top: 0;
@@ -482,6 +482,73 @@ html.merch-announcement-open { overflow: hidden; }
 .budget-total strong { flex-shrink: 0; white-space: nowrap; }
 .collection-product-row { align-items: baseline; column-gap: 16px; }
 .collection-button { justify-content: center; line-height: 1.4; }
+
+/* A slimmer bar with open navigation and one distinct Give action at the end. */
+.site-header {
+  min-height: 68px;
+  padding-block: 10px;
+  gap: 24px;
+}
+.site-header .desktop-nav {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  margin-left: 0;
+}
+.site-header .desktop-nav a {
+  box-sizing: border-box;
+  flex: 0 0 96px;
+  width: 96px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--green-deep);
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.site-header > .site-menu { display: none; }
+.site-header .mobile-give,
+.site-header .desktop-nav .desktop-give {
+  flex-shrink: 0;
+  min-width: 88px;
+  min-height: 44px;
+  margin-left: 0;
+  padding-inline: 22px;
+  border-color: var(--coral);
+  border-radius: 6px;
+  background: var(--coral);
+  color: #fffdf7;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.site-header .mobile-give:hover,
+.site-header .desktop-nav .desktop-give:hover {
+  background: #873c2a;
+  border-color: #873c2a;
+}
+.site-header .mobile-give { display: none; }
+.site-header .desktop-nav .desktop-give { min-width: 96px; padding-inline: 12px; }
+@media (max-width: 899px) {
+  .site-header {
+    min-height: 64px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .site-header .wordmark small { display: none; }
+  .site-header .desktop-nav { display: none; }
+  .site-header > .site-menu { display: block; margin-left: auto; }
+  .site-header .site-menu > summary { min-height: 44px; }
+  .site-header .mobile-give { display: inline-flex; min-width: 70px; padding-inline: 18px; }
+  .site-header .site-menu .main-nav {
+    right: -78px;
+    width: min(360px, calc(100vw - 48px));
+    max-height: calc(100svh - 88px);
+  }
+}
 @media (max-width: 759px) {
   .site-header .wordmark,
   .giving-page-body .site-header .wordmark { font-size: 18px; }
@@ -497,3 +564,67 @@ html.merch-announcement-open { overflow: hidden; }
   .merch-announcement-visual img { height: 180px; }
   .merch-announcement-copy h2 { font-size: 24px; }
 }
+
+/* Owner-approved colors, photo treatment and navigation. */
+html:not(.photo-color-preview){--preview-accent:#e9773f;--preview-accent-hover:#db703b;--preview-accent-ink:#101a15;--preview-link:#994d29;--coral:#994d29;--preview-menu-gold:#e6bc46;--preview-menu-orange:#e9773f;--preview-menu-coral:#ff7070;}
+html:not(.photo-color-preview) { --preview-grain: 0.35; }
+html:not(.photo-color-preview) .hero-photo-grid .hero-photo { filter: url(#approved-motion-blur); clip-path: inset(0); }
+html:not(.photo-color-preview) .hero-photo-grid::before {
+  content: ""; position: absolute; inset: 0;
+  z-index: 1; pointer-events: none; opacity: var(--preview-grain);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23808080' filter='url(%23n)' d='M0 0h140v140H0z'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+html:not(.photo-color-preview) .site-header .desktop-nav .desktop-give,
+html:not(.photo-color-preview) .site-header .mobile-give,
+html:not(.photo-color-preview) .hero-collage .hero-primary,
+html:not(.photo-color-preview) .button-coral,
+html:not(.photo-color-preview) #signup-form button[type=submit] {
+  background: var(--preview-accent); border-color: var(--preview-accent); color: var(--preview-accent-ink);
+}
+html:not(.photo-color-preview) .site-header .desktop-nav .desktop-give:hover,
+html:not(.photo-color-preview) .site-header .mobile-give:hover,
+html:not(.photo-color-preview) .hero-collage .hero-primary:hover,
+html:not(.photo-color-preview) .button-coral:hover,
+html:not(.photo-color-preview) #signup-form button[type=submit]:hover {
+  background: var(--preview-accent-hover); border-color: var(--preview-accent-hover); color: var(--preview-accent-ink);
+}
+html:not(.photo-color-preview) :where(a,button,input,select,summary):focus-visible { outline-color: var(--preview-link); }
+/* Each option has one solid underline, drawn from the owner's chosen palette. */
+html:not(.photo-color-preview) .site-header :is(.desktop-link,.menu-destination,.menu-utility-links a) { position: relative; }
+html:not(.photo-color-preview) .site-header :is(.desktop-link,.menu-destination,.menu-utility-links a) { --preview-menu-color: #315dcc; }
+html:not(.photo-color-preview) .site-header a[href="/vision.html"] { --preview-menu-color: var(--preview-menu-gold,#e6bc46); }
+html:not(.photo-color-preview) .site-header :is(a[href="/newsletters"],a[href="/#links"]) { --preview-menu-color: var(--preview-menu-orange,#e9773f); }
+html:not(.photo-color-preview) .site-header :is(a[href="/shop.html"],a[href="/privacy.html"]) { --preview-menu-color: var(--preview-menu-coral,#ff7070); }
+html:not(.photo-color-preview) .site-header :is(.desktop-link,.menu-destination,.menu-utility-links a)::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 3px; border-radius: 1px;
+  background: var(--preview-menu-color);
+  transform: scaleX(0); transform-origin: left; transition: transform 140ms ease; pointer-events: none;
+}
+html:not(.photo-color-preview) .site-header :is(.desktop-link,.menu-destination,.menu-utility-links a):is(:hover,:focus-visible,:active)::after { transform: scaleX(1); }
+html:not(.photo-color-preview) .site-header .desktop-nav .desktop-link:is(:hover,:focus-visible,:active) { border-bottom-color: transparent; }
+html:not(.photo-color-preview) .site-header .menu-destination::after { left: 10px; right: 10px; bottom: 5px; }
+html:not(.photo-color-preview) .site-header .menu-utility-links a::after { left: 0; right: 0; }
+@media(prefers-reduced-motion:reduce) { html:not(.photo-color-preview) .site-header :is(.desktop-link,.menu-destination,.menu-utility-links a)::after { transition: none; } }
+
+html:not(.photo-color-preview) .site-header .desktop-nav .desktop-give,html:not(.photo-color-preview) .site-header .mobile-give{background:#e6bc46!important;border-color:#e6bc46!important;color:#101a15!important;}
+html:not(.photo-color-preview) .site-header .desktop-nav .desktop-give:hover,html:not(.photo-color-preview) .site-header .mobile-give:hover{background:#d8b142!important;border-color:#d8b142!important;color:#101a15!important;}
+
+html:not(.photo-color-preview) .hero-primary{background:#315dcc!important;border-color:#315dcc!important;color:#fffdf7!important;}
+html:not(.photo-color-preview) .hero-primary:hover{background:#2e57c0!important;border-color:#2e57c0!important;color:#fffdf7!important;}
+
+html:not(.photo-color-preview) .support-actions a[href*="giving"]{background:#e9773f!important;border-color:#e9773f!important;color:#101a15!important;}
+html:not(.photo-color-preview) .support-actions a[href*="giving"]:hover{background:#db703b!important;border-color:#db703b!important;color:#101a15!important;}
+
+html:not(.photo-color-preview) #signup-form button[type="submit"]{background:#ff7070!important;border-color:#ff7070!important;color:#101a15!important;}
+html:not(.photo-color-preview) #signup-form button[type="submit"]:hover{background:#f06969!important;border-color:#f06969!important;color:#101a15!important;}
+
+.approved-photo-filters{position:absolute;width:0;height:0;pointer-events:none;}
+
+/* Icon-only mobile menu, with its accessible name retained in the markup. */
+.site-header .site-menu>summary{box-sizing:border-box;width:44px;min-width:44px;min-height:44px;justify-content:center;padding-inline:10px;}
+.site-header .menu-toggle-icon{background:linear-gradient(currentColor,currentColor) left 8px / 20px 1.5px no-repeat;}
+.site-header .menu-toggle-icon::before{top:2px;width:20px;}
+.site-header .menu-toggle-icon::after{top:14px;width:20px;}
+.site-header .site-menu[open] .menu-toggle-icon{background-image:none;}
