@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { functionRoutes } from "../cloudflare/worker.js";
 import { buildNewsletters } from "../newsletter-build.js";
 
@@ -33,11 +34,16 @@ const existing = await readdir(output);
 if (existing.length) throw new Error("The .cloudflare-dist directory must be empty before building. Use a fresh build checkout or move the previous output aside.");
 await buildNewsletters(root, { origin });
 await collect(path.join(root, "public"));
+const editorialAsset = files.find(file => file.name === "editorial.css");
+if (!editorialAsset) throw new Error("The public stylesheet is missing.");
+const editorialVersion = createHash("sha256").update(editorialAsset.data.toString().replaceAll("\r\n", "\n")).digest("hex").slice(0, 12);
 for (const { name, data } of files) {
   const destination = path.join(output, name);
   await mkdir(path.dirname(destination), { recursive: true });
   const isText = /\.(html|css|js|json|txt|xml)$/i.test(name);
-  await writeFile(destination, isText ? cleanPaths(legacyOrigins.reduce((text, previous) => text.replaceAll(previous, origin), data.toString())) : data);
+  let outputData = isText ? cleanPaths(legacyOrigins.reduce((text, previous) => text.replaceAll(previous, origin), data.toString())) : data;
+  if (name.endsWith(".html")) outputData = outputData.replace(/href="\/editorial\.css(?:\?v=[^"]*)?"/g, `href="/editorial.css?v=${editorialVersion}"`);
+  await writeFile(destination, outputData);
 }
 await writeFile(path.join(output, "_worker.js"), await readFile(path.join(root, "cloudflare", "worker.js")));
 await writeFile(path.join(output, "_routes.json"), JSON.stringify({ version: 1, include: functionRoutes, exclude: [] }, null, 2));
