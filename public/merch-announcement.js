@@ -95,5 +95,6 @@
     } finally { pending = false; }
   }
   document.addEventListener("visibilitychange", tryShow);
-  setTimeout(() => { elapsed = true; tryShow(); }, 1200);
+  // Give visitors time to read first; the explicit local preview opens promptly.
+  setTimeout(() => { elapsed = true; tryShow(); }, preview ? 1200 : 25000);
 })();

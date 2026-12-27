@@ -267,12 +267,20 @@ details[open] > summary .collection-toggle::before { content: "−"; }
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--paper);
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  min-height: 92px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  border: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  background: rgb(222 216 201 / 80%);
+  box-shadow: 0 4px 12px -6px rgb(32 55 45 / 10%);
   transition: background-color 180ms ease, border-color 180ms ease;
 }
 .site-header.is-scrolled {
-  background: rgb(234 229 216 / 82%);
-  border-bottom-color: rgb(32 55 45 / 18%);
+  background: rgb(222 216 201 / 72%);
+  border-color: rgb(32 55 45 / 18%);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -329,6 +337,15 @@ details[open] > summary .collection-toggle::before { content: "−"; }
 .site-header .site-menu .main-nav .menu-destination:hover { background: var(--parchment); }
 .site-header .site-menu .menu-utility-links { display: flex; gap: 22px; margin-top: 10px; padding: 8px 10px; }
 @media (max-width: 759px) {
+  .site-header {
+    top: 0;
+    width: calc(100% - 16px);
+    min-height: 84px;
+    margin-top: 0;
+    padding: 12px;
+    gap: 10px;
+    border-radius: 0 0 14px 14px;
+  }
   .site-header .mobile-give { min-height: 44px; padding-inline: 17px; font-size: 14px; }
   .site-header .site-menu > summary { min-height: 44px; padding-inline: 11px; font-size: 14px; }
 }
@@ -388,6 +405,93 @@ html.merch-announcement-open { overflow: hidden; }
 .merch-announcement-copy .merch-announcement-note { margin: 0; font-size: 14px; color: var(--muted); }
 .merch-announcement.is-text-only { width: min(480px, calc(100% - 32px)); }
 .merch-announcement.is-text-only .merch-announcement-layout { grid-template-columns: 1fr; }
+
+/* Detail review: keep type, numeric columns, and control baselines consistent. */
+.school-card .button,
+.giving-page #next-step {
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+.giving-page #next-step,
+.giving-page #next-step:hover,
+.giving-page #next-step:active {
+  box-shadow: none;
+  transform: none;
+}
+.giving-page .payment-options {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.giving-page .payment-summary {
+  color: var(--ink);
+  background: var(--parchment);
+  border-color: var(--line);
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.custom-amount-wrap {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  gap: 4px;
+}
+.custom-amount-wrap input {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 2px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.giving-choice-custom .custom-amount-wrap {
+  display: flex;
+  min-width: 0;
+  padding: 0 10px;
+}
+.letter-card-preview summary {
+  box-sizing: border-box;
+  min-height: 48px;
+  align-items: center;
+  padding-block: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.letter-card-preview summary::after,
+.previous-newsletters > summary::after,
+.collection-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  line-height: 1;
+}
+.budget-category summary strong,
+.budget-category dd,
+.budget-total strong,
+.product-price,
+.school-totals,
+.giving-amounts {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.budget-total { align-items: baseline; }
+.budget-total strong { flex-shrink: 0; white-space: nowrap; }
+.collection-product-row { align-items: baseline; column-gap: 16px; }
+.collection-button { justify-content: center; line-height: 1.4; }
+@media (max-width: 759px) {
+  .site-header .wordmark,
+  .giving-page-body .site-header .wordmark { font-size: 18px; }
+  .site-header .wordmark-mark,
+  .giving-page-body .site-header .wordmark-mark { width: 34px; height: 34px; }
+}
+@media (max-width: 380px) {
+  .site-header .wordmark,
+  .giving-page-body .site-header .wordmark { font-size: 16px; }
+}
 @media (max-width: 599px) {
   .merch-announcement-layout { grid-template-columns: minmax(0,1fr); gap: 20px; padding: 16px 24px 24px; }
   .merch-announcement-visual img { height: 180px; }

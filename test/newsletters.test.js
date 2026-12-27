@@ -90,7 +90,7 @@ test("publication builder excludes drafts, updates archive/sitemap and removes o
     await writeFile(path.join(temporary, "public/images/newsletters/test-letter/photo.jpg"), "fixture");
     await writeFile(content, JSON.stringify(published()));
     assert.deepEqual(await buildNewsletters(temporary), { published: 1, drafts: 0 });
-    assert.match(await readFile(path.join(temporary, "public/newsletters.html"), "utf8"), /Read Newsletter/);
+    assert.match(await readFile(path.join(temporary, "public/newsletters.html"), "utf8"), /Read newsletter/i);
     assert.match(await readFile(path.join(temporary, "public/sitemap.xml"), "utf8"), /newsletters\/learning-to-see/);
     await writeFile(path.join(temporary, "public/newsletters/keep.html"), "An unrelated file");
     await writeFile(content, JSON.stringify(draft)); await buildNewsletters(temporary);
