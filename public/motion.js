@@ -1,5 +1,18 @@
 // Small, one-time entrances. Content remains readable without JavaScript or animation support.
 (() => {
+  const header = document.querySelector(".site-header");
+  if (header) {
+    let scrolled;
+    const updateHeader = () => {
+      const next = window.scrollY > 16;
+      if (next === scrolled) return;
+      scrolled = next;
+      header.classList.toggle("is-scrolled", next);
+    };
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    window.addEventListener("pageshow", updateHeader);
+  }
   const revealCollection = () => {
     const collection = document.getElementById(location.hash.slice(1));
     if (collection?.matches("details.shop-collection")) collection.open = true;
