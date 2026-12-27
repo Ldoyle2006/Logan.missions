@@ -628,3 +628,49 @@ html:not(.photo-color-preview) #signup-form button[type="submit"]:hover{backgrou
 .site-header .menu-toggle-icon::before{top:2px;width:20px;}
 .site-header .menu-toggle-icon::after{top:14px;width:20px;}
 .site-header .site-menu[open] .menu-toggle-icon{background-image:none;}
+
+/* Shared action shapes and consistent color roles. */
+body .button,body .collection-button,body .school-card .button,body .giving-page #next-step,body .form-row .button{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 22px;
+  border-style:solid;border-width:1px;border-radius:12px;font-size:16px;font-weight:650;line-height:1.35;letter-spacing:0;
+  white-space:normal;text-align:center;text-decoration:none;box-shadow:inset 0 -2px 0 rgb(16 26 21 / 13%);
+  transition:background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease,transform 140ms ease;
+}
+body .site-header :is(.desktop-give,.mobile-give){border-radius:10px;font-weight:700;box-shadow:inset 0 -2px 0 rgb(16 26 21 / 13%);}
+body :is(.button,.collection-button):hover:not(:disabled),body .giving-page #next-step:hover:not(:disabled){transform:translateY(-1px);box-shadow:inset 0 -2px 0 rgb(16 26 21 / 20%),0 2px 4px rgb(16 26 21 / 7%);}
+body :is(.button,.collection-button):active:not(:disabled),body .giving-page #next-step:active:not(:disabled){transform:translateY(0);box-shadow:inset 0 1px 2px rgb(16 26 21 / 14%);}
+body .button:disabled{transform:none;box-shadow:none;}
+@media(prefers-reduced-motion:reduce){body :is(.button,.collection-button){transition:none;}body :is(.button,.collection-button):hover,body .giving-page #next-step:hover{transform:none;}}
+
+html:not(.photo-color-preview) body .button-dark,html:not(.photo-color-preview) body .button-coral,html:not(.photo-color-preview) body .collection-button,html:not(.photo-color-preview) body .support-shop-link,html:not(.photo-color-preview) body #school-submit,html:not(.photo-color-preview) body #next-step{background:#e9773f!important;border-color:#e9773f!important;color:#101a15!important;}
+html:not(.photo-color-preview) body .button-dark:hover,html:not(.photo-color-preview) body .button-coral:hover,html:not(.photo-color-preview) body .collection-button:hover,html:not(.photo-color-preview) body .support-shop-link:hover,html:not(.photo-color-preview) body #school-submit:hover,html:not(.photo-color-preview) body #next-step:hover{background:#db703b!important;border-color:#db703b!important;color:#101a15!important;}
+
+html:not(.photo-color-preview) body .letter-card .button{background:#315dcc!important;border-color:#315dcc!important;color:#fffdf7!important;}
+html:not(.photo-color-preview) body .letter-card .button:hover{background:#2e57c0!important;border-color:#2e57c0!important;color:#fffdf7!important;}
+
+html:not(.photo-color-preview) body #signup-form button[type="submit"]{background:#ff7070!important;border-color:#ff7070!important;color:#101a15!important;}
+html:not(.photo-color-preview) body #signup-form button[type="submit"]:hover{background:#f06969!important;border-color:#f06969!important;color:#101a15!important;}
+
+html:not(.photo-color-preview) body .school-card [data-school-give="bcc"]{background:#e9773f!important;border-color:#e9773f!important;color:#101a15!important;}
+html:not(.photo-color-preview) body .school-card [data-school-give="bcc"]:hover{background:#db703b!important;border-color:#db703b!important;color:#101a15!important;}
+
+html:not(.photo-color-preview) body .school-card [data-school-give="word_by_heart"]{background:#315dcc!important;border-color:#315dcc!important;color:#fffdf7!important;}
+html:not(.photo-color-preview) body .school-card [data-school-give="word_by_heart"]:hover{background:#2e57c0!important;border-color:#2e57c0!important;color:#fffdf7!important;}
+
+html:not(.photo-color-preview) body .school-card [data-school-give="sbs"]{background:#ff7070!important;border-color:#ff7070!important;color:#101a15!important;}
+html:not(.photo-color-preview) body .school-card [data-school-give="sbs"]:hover{background:#f06969!important;border-color:#f06969!important;color:#101a15!important;}
+
+html body #refresh-school-progress{background:var(--cream)!important;border-color:#8d9988!important;color:var(--green-deep)!important;box-shadow:none;font-size:15px;min-height:48px;}
+html body #refresh-school-progress:hover{background:#e0e5d8!important;}
+html body .analytics-consent-button{border-radius:8px;min-height:44px;background:var(--cream);color:var(--green-deep);border:1px solid #8d9988;}
+html body .analytics-consent-button:hover{background:#e0e5d8;color:var(--green-deep);}
+
+/* Keep paired partnership actions aligned and consent choices equally neutral. */
+body .support-actions .button{min-height:54px;font-size:16px;font-weight:650;}
+html body .analytics-consent .analytics-consent-button{background:var(--cream);color:var(--green-deep);border:1px solid #8d9988;}
+html body .analytics-consent .analytics-consent-button:hover{background:#e0e5d8;color:var(--green-deep);}
+html:not(.photo-color-preview) .site-header .desktop-nav .desktop-link[aria-current="page"]{border-bottom-color:transparent;}
+html:not(.photo-color-preview) .site-header .desktop-nav .desktop-link[aria-current="page"]::after{transform:scaleX(1);}
+
+/* Shared minimum size also applies to the compact archive and opening actions. */
+body .hero-collage .hero-actions .button,body .letter-card-copy .button{min-height:54px;font-size:16px;font-weight:650;padding:12px 20px;white-space:normal;}
