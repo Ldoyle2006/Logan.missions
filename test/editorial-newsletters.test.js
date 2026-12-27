@@ -27,7 +27,9 @@ test("homepage and archive feature the newest letter once and collapse older let
 test("sharing metadata uses the selected public origin, escaped text and each letter's own photograph", async () => {
   const metadata = renderSocialMetadata({ title: 'Logan & "Friends"', description: 'Prayer & ministry', origin: 'https://example.test', pathname: '/vision' });
   assert.match(metadata, /og:url" content="https:\/\/example.test\/vision/);
-  assert.match(metadata, /og:image" content="https:\/\/example.test\/images\/editorial\/outreach-788.webp/);
+  assert.match(metadata, /og:image" content="https:\/\/example.test\/images\/social\/homepage-opening-v2.jpg/);
+  assert.match(metadata, /og:image:width" content="1136"/);
+  assert.match(metadata, /og:image:height" content="680"/);
   assert.match(metadata, /Logan &amp; &quot;Friends&quot;/);
   assert.match(metadata, /summary_large_image/);
   assert.throws(() => renderSocialMetadata({title:'Test',description:'Test',image:'https://external.test/image.jpg'}), /local public/);

@@ -157,7 +157,7 @@ export function simplifyWebsiteChrome(html) {
     .replace(/<i aria-hidden="true">[↗→←]<\/i>/g, "")
     .replace(/[↗→←]/g, "");
 }
-export function renderSocialMetadata({ title, description, pathname = "/", origin = SITE_ORIGIN, image = "/images/editorial/outreach-788.webp", imageAlt = "Logan playing outdoors with children during missionary outreach", width = 788, height = 1400, type = "website" }) {
+export function renderSocialMetadata({ title, description, pathname = "/", origin = SITE_ORIGIN, image = "/images/social/homepage-opening-v2.jpg", imageAlt = "Current Logan Doyle Missions homepage opening, with three outreach photographs and the headline Sharing my life as a missionary", width = 1136, height = 680, type = "website" }) {
   const e = escapeHtml, base = siteOrigin(origin);
   if (!pathname.startsWith("/") || pathname.startsWith("//") || !image.startsWith("/images/")) throw new Error("Use local public page and image paths for sharing metadata.");
   const imageUrl = base + image;
