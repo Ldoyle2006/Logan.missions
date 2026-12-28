@@ -37,12 +37,16 @@ await collect(path.join(root, "public"));
 const editorialAsset = files.find(file => file.name === "editorial.css");
 if (!editorialAsset) throw new Error("The public stylesheet is missing.");
 const editorialVersion = createHash("sha256").update(editorialAsset.data.toString().replaceAll("\r\n", "\n")).digest("hex").slice(0, 12);
+const motionAsset = files.find(file => file.name === "motion.js");
+if (!motionAsset) throw new Error("The shared interface script is missing.");
+const motionVersion = createHash("sha256").update(motionAsset.data.toString().replaceAll("\r\n", "\n")).digest("hex").slice(0, 12);
 for (const { name, data } of files) {
   const destination = path.join(output, name);
   await mkdir(path.dirname(destination), { recursive: true });
   const isText = /\.(html|css|js|json|txt|xml)$/i.test(name);
   let outputData = isText ? cleanPaths(legacyOrigins.reduce((text, previous) => text.replaceAll(previous, origin), data.toString())) : data;
   if (name.endsWith(".html")) outputData = outputData.replace(/href="\/editorial\.css(?:\?v=[^"]*)?"/g, `href="/editorial.css?v=${editorialVersion}"`);
+  if (name.endsWith(".html")) outputData = outputData.replace(/src="\/motion\.js(?:\?v=[^"]*)?"/g, `src="/motion.js?v=${motionVersion}"`);
   await writeFile(destination, outputData);
 }
 await writeFile(path.join(output, "_worker.js"), await readFile(path.join(root, "cloudflare", "worker.js")));

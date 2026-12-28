@@ -97,3 +97,46 @@
     }
   });
 })();
+
+// Full-screen mobile navigation, progressively enhancing the existing details menu.
+(() => {
+ const legacy=document.querySelector('.site-menu'), trigger=legacy?.querySelector('summary');
+ if(!trigger || !window.HTMLDialogElement?.prototype.showModal) return;
+ const template=document.createElement('template');
+ template.innerHTML="<dialog id=\"mission-menu\" class=\"mission-menu\" aria-label=\"Website menu\">\n  <div class=\"menu-content\">\n    <header class=\"menu-header\"><form method=\"dialog\"><button class=\"close-menu\" aria-label=\"Close menu\" autofocus>Close <span aria-hidden=\"true\">×</span></button></form></header>\n    <div class=\"menu-layout\">\n      <section class=\"contact\" aria-label=\"Contact and social links\">\n        \n        <div class=\"contact-copy\"><h2>Let’s talk</h2><a class=\"phone\" href=\"tel:+12086400244\">+1 (208) 640-0244</a><a class=\"email\" href=\"mailto:Logan.missions@icloud.com\"><strong>Send me an email</strong><span>Logan.missions@icloud.com</span></a><h2>Get connected</h2>\n          <div class=\"social-links\">\n            <a href=\"https://www.instagram.com/logan_25_doyle/\" target=\"_blank\" rel=\"noopener\" aria-label=\"Instagram\" title=\"Instagram\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg></a>\n            <a href=\"https://www.facebook.com/logan.doyle.436445\" target=\"_blank\" rel=\"noopener\" aria-label=\"Facebook\" title=\"Facebook\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"currentColor\"><path d=\"M14.1 22v-8.7H17l.4-3.4h-3.3V7.7c0-1 .3-1.7 1.7-1.7h1.8V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.3 1.6-4.3 4.5v2.5H8v3.4h2.7V22z\"/></svg></a>\n          </div>\n        </div>\n      </section>\r\n      <nav class=\"primary-nav\" aria-label=\"Main navigation\">\n        <a href=\"/#story\" style=\"--link-accent:#315dcc\">My Story</a>\n        <a href=\"/vision\" style=\"--link-accent:#e6bc46\">My Vision</a>\n        <a href=\"/newsletters\" style=\"--link-accent:#e9773f\">Updates</a>\n        <a href=\"/shop\" style=\"--link-accent:#ff7070\">Shop</a>\n        <a class=\"give\" href=\"/giving\">Give</a>\n      </nav>\n    </div>\n  </div>\n</dialog>";
+ const dialog=template.content.firstElementChild;
+ document.body.append(dialog);
+ trigger.setAttribute('aria-haspopup','dialog');
+ trigger.setAttribute('aria-controls','mission-menu');
+ trigger.setAttribute('aria-expanded','false');
+ trigger.addEventListener('click',event=>{
+  event.preventDefault();
+  if(document.querySelector('dialog[open]')) return;
+  legacy.open=false;
+  dialog.showModal();
+  trigger.setAttribute('aria-expanded','true');
+ });
+ dialog.addEventListener('close',()=>{
+  trigger.setAttribute('aria-expanded','false');
+  if(trigger.getClientRects().length) trigger.focus({preventScroll:true});
+ });
+ dialog.addEventListener('keydown',event=>{
+  if(event.key!=='Tab') return;
+  const controls=[...dialog.querySelectorAll('a[href],button')];
+  const first=controls[0],last=controls.at(-1);
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ });
+ dialog.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if(!link) return;
+  const url=new URL(link.href,location.origin);
+  if(link.closest('.primary-nav')&&url.origin===location.origin){
+   window.loganAnalytics?.('navigation_click',{destination:url.pathname.replace(/\.html$/,'')+url.hash});
+  }
+  dialog.close();
+ });
+ window.matchMedia('(min-width:900px)').addEventListener('change',event=>{
+  if(event.matches&&dialog.open) dialog.close();
+ });
+})();
